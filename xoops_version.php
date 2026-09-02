@@ -9,7 +9,7 @@
 
 $modversion['name'] = '課後照顧報名';                //模組名稱
 #$modversion['version'] = '1.24';                //模組版次
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '1.6.0-Stable' : '1.6';
+$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '1.7.0-Stable' : '1.7';
 $modversion['author'] = 'prolin(prolin@tn.edu.tw)';        //模組作者
 $modversion['description'] = '課後照顧報名、費用計算';            //模組說明
 $modversion['credits'] = 'prolin';                //模組授權者
@@ -20,7 +20,7 @@ $modversion['dirname'] = basename(dirname(__FILE__));        //模組目錄名�
 
 //---模組狀態資訊---//
 //$modversion['status_version'] = '0.8';
-$modversion['release_date'] = '2025-11-05';
+$modversion['release_date'] = '2026-09-02';
 $modversion['module_website_url'] = 'https://github.com/prolin99/es_after_school';
 $modversion['module_website_name'] = 'prolin';
 $modversion['module_status'] = 'release';
