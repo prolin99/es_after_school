@@ -103,7 +103,10 @@ if  ($_GET['mid']) {
 
 	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 	//$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-	ob_clean();
+	while (ob_get_level() > 0) {
+    ob_end_clean();
+	}
+	//ob_clean();
 	$objWriter->save('php://output');
 	exit;
 }

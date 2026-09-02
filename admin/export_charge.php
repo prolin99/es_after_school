@@ -95,8 +95,10 @@ if  ($_GET['mid']) {
             		;
 
 	}
-
-	ob_clean();
+	while (ob_get_level() > 0) {
+    	ob_end_clean();
+	}
+	//ob_clean();
 	//header('Content-Type: application/vnd.ms-excel');
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename=after_acc'.date("mdHi").'.xlsx' );
@@ -104,7 +106,7 @@ if  ($_GET['mid']) {
 
 	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 	//$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-	ob_clean();
+	//ob_clean();
 	$objWriter->save('php://output');
 	exit;
 }

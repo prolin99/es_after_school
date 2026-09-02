@@ -72,7 +72,11 @@ if  ($_GET['mid']) {
 
 	}
 
-ob_clean();
+	while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+	//ob_clean();
+	
 	//header('Content-Type: application/vnd.ms-excel');
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename=after'.date("mdHi").'.xlsx' );
