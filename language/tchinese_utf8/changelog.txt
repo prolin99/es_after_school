@@ -4,8 +4,8 @@
 
 【環境需求】
 =================================================
-1.PHP 5 以上
-2.需要 Tad Tools 工具包 2.01 版
+1.PHP 8.3 以上，支援 XOOPS 2.7 / 2.5.11
+2.需要 Tad Tools 工具包與 e_stud_import 1.9 以上
 
 【安裝方法】
 =================================================
@@ -21,6 +21,14 @@
 
 【更新記錄】
 =================================================
+1.8版 (2026-12-22 釋出)
+    1.支援 XOOPS 2.7 與 PHP 8.3，修正未定義索引、未初始化變數、除以零保護及後台重複呼叫 xoops_cp_footer() 等相容性問題。
+    2.全面導入 Bootstrap 5 響應式版面（含後台期別管理），移除過時的 Bootstrap 2/3 與 My97DatePicker 相依，改用原生日期選擇器。
+    3.強化無障礙 2.1（WCAG 2.1）規範：採用語意化表格（caption/thead/th scope）、完整表單 label 對應、鍵盤可操作 button 與焦點樣式、高對比色彩及 aria-live 即時狀態提示。
+    4.重構前後台 AJAX 程式（ajax_as_del.php、ajax_as_edit.php、ajax_as_save.php、admin/ajax_save_sect.php）：統一改用 POST 與 JSON 回應、關閉除錯訊息、修補 admin/ajax_save_sect.php 變數拼寫錯誤（$_$time_mode）與 ajax_as_save.php 費用變數未定義錯誤、補齊前台行內編輯與取消功能。
+    5.全面強化資訊安全防護：所有資料庫查詢改用 Tadtools Utility::query() 參數化查詢防範 SQL Injection；前後台表單與 AJAX 加入 XOOPS CSRF Token 驗證；強化登入與班級歸屬權限控管（含前台點名冊匯出權限）；加強輸出轉義防範 XSS 及 Excel 公式注入防護。
+    6.清除未使用的舊樣式、舊圖檔、空白區塊語系、說明範本與多餘文件檔案。
+
 1.7版
     改用 ob_end_clean();
 

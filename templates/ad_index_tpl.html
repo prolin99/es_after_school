@@ -1,169 +1,284 @@
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap-responsive.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/css/xoops_adm.css" />
-<script language='javascript' type='text/javascript' src='<{$xoops_url}>/modules/tadtools/My97DatePicker/WdatePicker.js'></script>
-
 <style>
-.table tbody tr > td.success {
-  background-color: #dff0d8 !important;
+.es-as-admin button:focus-visible,
+.es-as-admin a:focus-visible,
+.es-as-admin input:focus-visible {
+    outline: 3px solid #0d6efd;
+    outline-offset: 2px;
 }
-
-.bgsucc {
-    background-color: #5cb85c;
+.es-as-admin .sect_num {
+    max-width: 6.5rem;
 }
-
+.es-as-admin a.btn-success,
+.es-as-admin a.btn-primary,
+.es-as-admin a.btn-dark {
+    color: #ffffff !important;
+}
 </style>
 
+<div class="es-as-admin container-fluid">
+    <{if $month_data.month_id|default:0 > 0}>
+        <div class="card mb-4">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h2 class="h4 mb-0">目前期別：<{$month_data.monthdoc|default:''|escape:'html'}></h2>
+                <div>
+                    <{if $month_data.cando|default:0 > 0}>
+                        <span class="badge text-bg-success fs-6">尚在填報期間！</span>
+                    <{else}>
+                        <span class="badge text-bg-secondary fs-6">填報結束！</span>
+                    <{/if}>
+                </div>
+            </div>
 
-<{if  ($month_data.month_id)}>
-<!-- 計算    -->
-<form method="post" action="main.php" name="main">
-<h3>目前期別：<{$month_data.monthdoc }> </h3>
- <{if  ($month_data.cando) }>
- <span class="bgsucc label label-success">尚在填報期間！</span>
-<{else}>
- <span class="label label-inverse">填報結束！</span>
- <{/if}>
+            <div class="card-body">
+                <form method="post" action="main.php" name="main">
+                    <{$token_form|default:''}>
+                    <input name="oldmonth" type="hidden" value="<{$month_data.month_id|intval}>">
 
- 修改截止日： <input type='text'  onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"  name='new_deadline'  class='span2'   value="<{$month_data.deadline}>" placeholder="指定截止日期">
-<button type="submit" class="btn btn-success" name='SetDate' value='SetDate' >延期</button>
-<button type="submit" class="btn btn-primary" name='calc' value='calc' title='寫入後才會公佈收費金額'   onclick="return confirm('寫入後才會公佈出收費金額！')">計算、公佈</button>
-<button type="submit" class="btn btn-danger" name='clear_old_data' value='clear_old_data' title='清除舊記錄'   onclick="return confirm('確定要刪除先前的期別報名資料！')">刪除舊期別</button>
-<a class="btn btn-success" href="export.php?mid=<{$month_data.month_id}>" >匯出全部名單</a>
-<a class="btn btn-primary" href="export_charge.php?mid=<{$month_data.month_id}>" title="需安裝收費模組" >配合郵局扣款格式(需收費模組)</a>
-  <table class="table table-bordered table-hover table-striped">
-    <tbody>
-      <tr>
-        <th>年級</th>
-        <th>時段</th>
-        <th>鐘點費</th>
-        <th>鐘點折數</th>
-        <th>節數</th>
-        <th>鐘點費佔成數</th>
-        <th>班級數</th>
-        <th>學生數</th>
-        <th>小計</th>
-        <th>收費</th>
-      </tr>
-      <{foreach  key=key item=grade   from=$data }>
-      <tr>
-        <td><{if ($grade.time_mode==1) }>
-        	<{$grade.grade_year}>年級
-        <{else}>
+                    <div class="row g-2 align-items-end mb-3">
+                        <div class="col-auto">
+                            <label for="new_deadline" class="form-label fw-semibold mb-1">修改截止日</label>
+                            <input id="new_deadline" type="date" name="new_deadline" class="form-control" value="<{$month_data.deadline|default:''|escape:'html'}>" required>
+                        </div>
+                        <div class="col-auto d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-success" name="SetDate" value="SetDate">
+                                <i class="fa fa-calendar-check-o" aria-hidden="true"></i> 延期
+                            </button>
+                            <button type="submit" class="btn btn-primary" name="calc" value="calc" title="寫入後才會公佈收費金額" onclick="return confirm('寫入後才會公佈出收費金額，確定要計算並公佈嗎？');">
+                                <i class="fa fa-calculator" aria-hidden="true"></i> 計算、公佈
+                            </button>
+                            <button type="submit" class="btn btn-danger" name="clear_old_data" value="clear_old_data" title="清除舊記錄" onclick="return confirm('確定要刪除先前的期別報名資料嗎？此操作無法復原！');">
+                                <i class="fa fa-trash" aria-hidden="true"></i> 刪除舊期別
+                            </button>
+                            <a class="btn btn-success text-white" href="export.php?mid=<{$month_data.month_id|intval}>">
+                                <i class="fa fa-file-excel-o" aria-hidden="true"></i> 匯出全部名單
+                            </a>
+                            <a class="btn btn-dark text-white" href="export_charge.php?mid=<{$month_data.month_id|intval}>" title="需安裝收費模組">
+                                <i class="fa fa-bank" aria-hidden="true"></i> 配合郵局扣款格式(需收費模組)
+                            </a>
+                        </div>
+                    </div>
 
-        <{/if}>
-        </td>
-        <td><{$AS_SET.time[$grade.time_mode]}>
-        </td>
-        <td><span id='cost_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.cost}>'><{$grade.cost}></span>
-        </td>
-        <td><span id='sdc_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.stud_dc}>'><{$grade.stud_dc}></span></td>
-        <td  class='success'><input  id='sect_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.cost}>_<{$grade.stud_dc}>_<{$grade.teacher_dc}>_<{$grade.class_num}>_<{$grade.stud_num}>'   name="sect_num[<{$grade.grade_year}><{$grade.time_mode}>]" value="<{$grade.sect_num}>" class="span1 sect_num ">
-        </td>
-        <td><span id='tdc_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.teacher_dc}>'><{$grade.teacher_dc}></span>
-        </td>
-        <td><span id='classn_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.class_num}>'><{$grade.class_num}></span>
-        </td>
-        <td><span id='studs_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.stud_num}>' ><{$grade.stud_num}>  <{if ($grade.stud_num_show) }>(<{$grade.stud_num_show}>)<{/if}></span>
-        </td>
-        <td><span id='pay_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.pay}>'><{$grade.pay}></span>
-        </td>
-        <td><span id='pay_sum_<{$grade.grade_year}>_<{$grade.time_mode}>' data='<{$grade.pay_sum}>_<{$grade.pay}>'><{$grade.pay_sum}></span>
-        </td>
-      </tr>
+                    <div id="admin_ajax_status" class="alert d-none" role="status" aria-live="polite"></div>
 
-      <{/foreach }>
-    </tbody>
-  </table>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped align-middle">
+                            <caption class="visually-hidden">各年級與時段課後照顧節數及收費計算表</caption>
+                            <thead class="table-dark">
+                                <tr>
+                                    <th scope="col">年級</th>
+                                    <th scope="col">時段</th>
+                                    <th scope="col" class="text-end">鐘點費</th>
+                                    <th scope="col" class="text-end">鐘點折數</th>
+                                    <th scope="col">節數</th>
+                                    <th scope="col" class="text-end">鐘點費佔成數</th>
+                                    <th scope="col" class="text-end">班級數</th>
+                                    <th scope="col" class="text-end">學生數</th>
+                                    <th scope="col" class="text-end">小計</th>
+                                    <th scope="col" class="text-end">收費</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <{foreach key=key item=grade from=$data}>
+                                    <tr data-grade="<{$grade.grade_year|intval}>" data-time-mode="<{$grade.time_mode|intval}>">
+                                        <td class="fw-semibold">
+                                            <{if $grade.time_mode == 1}>
+                                                <{$grade.grade_year|intval}>年級
+                                            <{/if}>
+                                        </td>
+                                        <td><{$AS_SET.time[$grade.time_mode]|default:''|escape:'html'}></td>
+                                        <td class="text-end">
+                                            <span id="cost_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.cost|default:0}></span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span id="sdc_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.stud_dc|default:1}></span>
+                                        </td>
+                                        <td>
+                                            <input
+                                                id="sect_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"
+                                                type="number"
+                                                min="0"
+                                                step="1"
+                                                class="form-control form-control-sm sect_num"
+                                                name="sect_num[<{$grade.grade_year|intval}><{$grade.time_mode|intval}>]"
+                                                value="<{$grade.sect_num|default:0|intval}>"
+                                                data-grade="<{$grade.grade_year|intval}>"
+                                                data-time-mode="<{$grade.time_mode|intval}>"
+                                                data-cost="<{$grade.cost|default:0}>"
+                                                data-stud-dc="<{$grade.stud_dc|default:1}>"
+                                                data-teacher-dc="<{$grade.teacher_dc|default:0.7}>"
+                                                data-class-num="<{$grade.class_num|default:0}>"
+                                                data-stud-num="<{$grade.stud_num|default:0}>"
+                                                aria-label="<{$grade.grade_year|intval}>年級 <{$AS_SET.time[$grade.time_mode]|default:''|escape:'html'}> 節數"
+                                            >
+                                        </td>
+                                        <td class="text-end">
+                                            <span id="tdc_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.teacher_dc|default:0.7}></span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span id="classn_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.class_num|default:0|intval}></span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span id="studs_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>">
+                                                <{$grade.stud_num|default:0|intval}>
+                                                <{if $grade.stud_num_show|default:'' != ''}>
+                                                    (<{$grade.stud_num_show|escape:'html'}>)
+                                                <{/if}>
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span id="pay_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>" class="es-grade-pay" data-grade="<{$grade.grade_year|intval}>" data-time-mode="<{$grade.time_mode|intval}>"><{$grade.pay|default:0|intval}></span>
+                                        </td>
+                                        <td class="text-end fw-semibold">
+                                            <span id="pay_sum_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>" class="es-grade-pay-sum" data-grade="<{$grade.grade_year|intval}>" data-time-mode="<{$grade.time_mode|intval}>"><{$grade.pay_sum|default:0|intval}></span>
+                                        </td>
+                                    </tr>
+                                <{/foreach}>
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
 
-  <br>
-<input name="oldmonth" type="hidden" value="<{$month_data.month_id}>" >
-</form>
+                <div class="alert alert-info mb-0" role="region" aria-label="費用計算說明">
+                    <h3 class="h6 fw-bold">計算說明</h3>
+                    <ol class="mb-2 ps-3">
+                        <li>計算式：鐘點費 × 鐘點折數 × 每期節數 ÷ 鐘點費佔成數 × 班級數 ÷ 學生數</li>
+                        <li>四點前以 4 節計算，四點後以 2 節計算。</li>
+                        <li>僅限一、二年級分兩種時段收費，其餘三、四、五、六年級皆採該年級統一收費金額。</li>
+                        <li>如班級學生人數未達 15 人，鐘點費打折計算如下表：</li>
+                    </ol>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered w-auto mb-0 bg-white">
+                            <caption class="visually-hidden">未達 15 人鐘點費打折對照表</caption>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">學生數</th>
+                                    <td>15</td><td>14</td><td>13</td><td>12</td><td>11</td><td>10</td><td>9</td><td>8</td><td>7</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">打折數</th>
+                                    <td>1</td><td>1</td><td>0.9</td><td>0.85</td><td>0.8</td><td>0.7</td><td>0.7</td><td>0.7</td><td>0.7</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
 
+        <script>
+        (function($) {
+            var csrfToken = "<{$csrf_token|default:''|escape:'javascript'}>";
+            var monthId = <{$month_data.month_id|intval}>;
 
-<div class="alert alert-info">
-說明: <br />
-1. 計算式 : 鐘點費×鐘點折數×每期節數÷鐘點費佔成數×班級數÷學生數 <br />
-2. 四點前以4節計算，四點後以2節計算。<br />
-3. 僅限一、二年級分兩種時段收費，其餘三、四、五、六年級皆採該年級統一收費金額。<br />
-4. 如班級學生人數未達15人，鐘點費打折計算如下表：<br />
+            function showAdminStatus(msg, isError) {
+                var $box = $('#admin_ajax_status');
+                $box
+                    .removeClass('d-none alert-success alert-danger')
+                    .addClass(isError ? 'alert-danger' : 'alert-success')
+                    .text(msg);
+            }
 
-	學生數	15	14	13	12	11	10	9	8	7<br />
-	打折數	1	1	0.9	0.85	0.8	0.7	0.7	0.7	0.7<br />
+            function recalcGradeSums(grade) {
+                var runningSum = 0;
+                var $rows = $('tr[data-grade="' + grade + '"]');
+                $rows.each(function() {
+                    var timeMode = $(this).data('time-mode');
+                    var payVal = parseInt($('#pay_' + grade + '_' + timeMode).text(), 10) || 0;
+                    runningSum += payVal;
+                    $('#pay_sum_' + grade + '_' + timeMode).text(runningSum);
+                });
+            }
+
+            $(function() {
+                $('.sect_num').on('change', function() {
+                    var $input = $(this);
+                    var grade = parseInt($input.data('grade'), 10);
+                    var timeMode = parseInt($input.data('time-mode'), 10);
+                    var cost = parseFloat($input.data('cost')) || 0;
+                    var studDc = parseFloat($input.data('stud-dc')) || 1;
+                    var teacherDc = parseFloat($input.data('teacher-dc')) || 0.7;
+                    var classNum = parseInt($input.data('class-num'), 10) || 0;
+                    var studNum = parseInt($input.data('stud-num'), 10) || 0;
+                    var sects = parseInt($input.val(), 10);
+
+                    if (isNaN(sects) || sects < 0) {
+                        sects = 0;
+                        $input.val(0);
+                    }
+
+                    // 透過 POST + CSRF Token 儲存節數
+                    $.ajax({
+                        url: 'ajax_save_sect.php',
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {
+                            month_id: monthId,
+                            grade: grade,
+                            time_mode: timeMode,
+                            input: sects,
+                            XOOPS_TOKEN_REQUEST: csrfToken
+                        }
+                    }).done(function(res) {
+                        if (res && res.status === 'ok') {
+                            var pay = 0;
+                            if (studNum > 0 && sects > 0 && teacherDc > 0) {
+                                pay = Math.floor(cost * studDc * sects / teacherDc * classNum / studNum);
+                            }
+                            $('#pay_' + grade + '_' + timeMode).text(pay);
+                            recalcGradeSums(grade);
+                            showAdminStatus(res.message || '節數已儲存。', false);
+                        } else {
+                            showAdminStatus((res && res.message) ? res.message : '節數儲存失敗。', true);
+                        }
+                    }).fail(function(xhr) {
+                        var msg = '節數儲存失敗（HTTP ' + xhr.status + '）。';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            msg = xhr.responseJSON.message;
+                        }
+                        showAdminStatus(msg, true);
+                    });
+                });
+            });
+        })(jQuery);
+        </script>
+    <{/if}>
+
+    <{if !($month_data.cando|default:0 > 0)}>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="h5 mb-0">新增一期</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="main.php" name="add_month_form">
+                    <{$token_form|default:''}>
+                    <fieldset>
+                        <legend class="visually-hidden">新增課後照顧期別</legend>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-3">
+                                <label for="month_doc" class="form-label fw-semibold">期別代號</label>
+                                <input id="month_doc" name="month_doc" type="text" maxlength="40" value="" class="form-control" placeholder="例如：11501" required>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label for="deadline" class="form-label fw-semibold">報名截止日</label>
+                                <input id="deadline" name="deadline" type="date" class="form-control" value="" required>
+                            </div>
+                            <{if $month_data.month_id|default:0 > 0}>
+                                <div class="col-12 col-md-3">
+                                    <div class="form-check mb-2">
+                                        <input id="import_oldmonth" class="form-check-input" type="checkbox" checked="checked" name="oldmonth" value="<{$month_data.month_id|intval}>">
+                                        <label class="form-check-label" for="import_oldmonth">匯入前一期名單</label>
+                                    </div>
+                                </div>
+                            <{/if}>
+                            <div class="col-12 col-md-3">
+                                <button type="submit" class="btn btn-primary" name="ADD" value="ADD">
+                                    <i class="fa fa-plus" aria-hidden="true"></i> 新增一期
+                                </button>
+                            </div>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </div>
+    <{/if}>
 </div>
- <script>
-$(function() {
-	$(".sect_num").change(function(){
-		var tid = $( this ).attr('id') ;
-		var data_list = $( this ).attr('data') ;
-		//alert(data_list) ;
-		var sects = $( this ).val();
-		//節數寫入
-		save_sect(tid,sects) ;
-
- 		//計算式 : 鐘點費×鐘點折數×每期節數÷鐘點費佔成數×班級數÷學生數 <br />
- 		var splits = data_list.split('_') ;
- 		if (splits[4]>0 ) {
- 			var pay = Math.floor(splits[0]*splits[1]*sects/splits[2]*splits[3]/splits[4]) ;
- 			//alert(pay) ;
- 			var splits = tid.split('_') ;
- 			//alert('#'+'pay_'+splits[1] +'_'+splits[2]) ;
- 			//時段小計
- 			$('#pay_'+splits[1] +'_'+splits[2]).text(pay) ;
-
- 			//後面時間，加計
- 			//原值
- 			var old_sum_str= $('#pay_sum_'+splits[1] +'_'+splits[2]).attr('data') ;
- 			var sum_splits = old_sum_str.split('_') ;
- 			var new_pay_sum = sum_splits[0]-sum_splits[1]+pay ;
- 			var new_sum_str=new_pay_sum +'_' + pay ;
- 			//顯示
- 			$('#pay_sum_'+splits[1] +'_'+splits[2]).text(new_pay_sum) ;
- 			//更換 data
- 			$('#pay_sum_'+splits[1] +'_'+splits[2]).attr('data', new_sum_str) ;
-
- 		}
-	});
-});
-
- function save_sect(  stid , sects) {
- 	//alert(exam +stid +score ) ;
-
- 	$.ajax({
- 		url: 'ajax_save_sect.php',
- 		type: 'GET',
- 		dataType: 'html',
- 		data: {month_id:<{$month_data.month_id}>, id: stid ,   input : sects},
- 	})
- 	.done(function(data) {
- 		console.log("success");
- 		//alert(data) ;
- 	})
- 	.fail(function() {
- 		console.log("error");
- 	})
- 	.always(function() {
- 		console.log("complete");
- 	});
-
-
- }
-
- </script>
- <{/if}>
- <{if  (!$month_data.cando) }>
- <div class="row-fluid">
-<form method="post" action="main.php" name="">
-<fieldset>
-		<legend>新增一期</legend>
-
-  期別代號： <input name="month_doc" value="" class="span2" placeholder="(例:10301)" title="期別代號(自訂)">
-
-  報名截止日：
-  <input type='text'  onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"  name='deadline'  class='span2'   value="<{$p_data.edit_list.end_date}>" placeholder="指定截止日期">
-  <input type="checkbox" checked="checked" name="oldmonth" value="<{$month_data.month_id}>" >匯入前一期
-  <button type="submit" class="btn btn-primary" name='ADD' value='ADD' >新增一期</button>
-  </fieldset>
-</form>
-</div>
- <{/if}>

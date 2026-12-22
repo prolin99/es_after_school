@@ -6,135 +6,140 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
+use Xmf\Request;
+use XoopsModules\Tadtools\Utility;
 
-//樣版
-$xoopsOption['template_main'] ="ad_index_tpl.html";
-include_once "header.php";
-include_once "../function.php";
-
-
-/*-----------function區--------------*/
-//取得參數
-
-
+// 樣版
+$xoopsOption['template_main'] = 'ad_index_tpl.html';
+require_once __DIR__ . '/header.php';
+require_once dirname(__DIR__) . '/function.php';
 
 /*-----------執行動作判斷區----------*/
-//新建一期
-if ($_POST['ADD']) {
+if ('POST' === Request::getMethod()) {
+    // 新建一期
+    if ('' !== Request::getString('ADD', '', 'POST')) {
+        Utility::xoops_security_check();
 
-	$month_doc=$_POST['month_doc'] ;
-	$deadline=$_POST['deadline'] ;
-	$sql = " insert into  " . $xoopsDB->prefix("afdb_month") . "  ( monthdoc ,  deadline )
-		values ( '$month_doc' , '$deadline'  ) " ;
-	$result = $xoopsDB->query($sql) or die($sql."<br>". $xoopsDB->error());
+        $month_doc = mb_substr(trim(Request::getString('month_doc', '', 'POST')), 0, 40, 'UTF-8');
+        $deadline  = trim(Request::getString('deadline', '', 'POST'));
+        $oldmonth  = Request::getInt('oldmonth', 0, 'POST');
 
-	//取得 month_ID
-	$month_id = $xoopsDB->getInsertId() ;
+        if ('' === $month_doc) {
+            redirect_header('main.php', 3, '請輸入期別代號。');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $deadline)) {
+            redirect_header('main.php', 3, '報名截止日格式不正確（請使用 YYYY-MM-DD）。');
+        }
 
- 	//年級
-	foreach ($AS_SET['grade_set'] as $gk =>$y) {
-		//班別
-		foreach ($AS_SET['time_cost_set']  as $tk =>$time_cost ) {
-			//$time_mode = $AS_SET['time'][$tk] ;
-			$sql = " insert into " . $xoopsDB->prefix("afdb_grade") . "  (month_id , grade_year ,time_mode,cost,stud_dc ,sect_num ,teacher_dc ,class_num ,stud_num ,pay ,pay_sum  )
-				values ('$month_id'  , '$y' , '$tk', '$time_cost'  ,0, 0 ,'{$AS_SET['dc_set']}',0,0,0,0    ) " ;
-			//echo $sqlstr .'<br>' ;
-			$result = $xoopsDB->query($sql) or die($sql."<br>". $xoopsDB->error());
-		}
+        $sql = 'INSERT INTO `' . $xoopsDB->prefix('afdb_month') . '` (`monthdoc`, `deadline`) VALUES (?, ?)';
+        Utility::query($sql, 'ss', [$month_doc, $deadline]);
 
-	}
+        // 取得 month_id
+        $month_id = (int) $xoopsDB->getInsertId();
 
-	//echo $_POST['oldmonth']  ;
+        // 建立各年級、各時段設定
+        $sql_grade = 'INSERT INTO `' . $xoopsDB->prefix('afdb_grade') . '` (`month_id`, `grade_year`, `time_mode`, `cost`, `stud_dc`, `sect_num`, `teacher_dc`, `class_num`, `stud_num`, `pay`, `pay_sum`) VALUES (?, ?, ?, ?, 0, 0, ?, 0, 0, 0, 0)';
+        foreach ($AS_SET['grade_set'] as $y) {
+            foreach ($AS_SET['time_cost_set'] as $tk => $time_cost) {
+                Utility::query($sql_grade, 'iiiid', [
+                    $month_id,
+                    (int) $y,
+                    (int) $tk,
+                    (int) $time_cost,
+                    (float) $AS_SET['dc_set'],
+                ]);
+            }
+        }
 
-	//匯入上期資料
-	if ($_POST['oldmonth']  and  ( $month_id <> $_POST['oldmonth'] )  ) {
+        // 匯入上期資料
+        if ($oldmonth > 0 && $month_id !== $oldmonth) {
+            $sql_old = 'SELECT * FROM `' . $xoopsDB->prefix('afdb_sign') . '` WHERE `month_id` = ? ORDER BY grade_year, class_id, class_sit_num';
+            $result  = Utility::query($sql_old, 'i', [$oldmonth]);
+            if ($result) {
+                $sql_ins = 'INSERT INTO `' . $xoopsDB->prefix('afdb_sign') . '` (`month_id`, `grade_year`, `class_id`, `class_id_base`, `stud_name`, `stud_sex`, `time_mode`, `spec`, `ps`, `stud_id`, `class_sit_num`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+                while ($row = $xoopsDB->fetchArray($result)) {
+                    Utility::query($sql_ins, 'iiissiiissi', [
+                        $month_id,
+                        (int) $row['grade_year'],
+                        (int) $row['class_id'],
+                        (string) $row['class_id_base'],
+                        (string) $row['stud_name'],
+                        (int) $row['stud_sex'],
+                        (int) $row['time_mode'],
+                        (int) $row['spec'],
+                        (string) $row['ps'],
+                        (string) $row['stud_id'],
+                        (int) $row['class_sit_num'],
+                    ]);
+                }
+            }
+        }
 
+        redirect_header('main.php', 2, '已成功新增期別：' . htmlspecialchars($month_doc, ENT_QUOTES, 'UTF-8'));
+    }
 
-		//取得全部學生名冊
-		$sql=" select  * from  " .  $xoopsDB->prefix("afdb_sign") . "   where  month_id = '{$_POST['oldmonth']}' order by  grade_year , class_id , class_sit_num  " ;
+    // 更改填報截止日期
+    if ('' !== Request::getString('SetDate', '', 'POST')) {
+        Utility::xoops_security_check();
 
-		$result = $xoopsDB->query($sql) or die($sql."<br>". $xoopsDB->error());
+        $new_deadline = trim(Request::getString('new_deadline', '', 'POST'));
+        $oldmonth     = Request::getInt('oldmonth', 0, 'POST');
+        if ($oldmonth <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $new_deadline)) {
+            redirect_header('main.php', 3, '截止日期格式不正確（請使用 YYYY-MM-DD）。');
+        }
 
-		while($row=$xoopsDB->fetchArray($result)){
-				//$user[] = $row ;
-				$name = $xoopsDB->escape($row['stud_name']); // 使用 XOOPS 的 escape 方法
-				$sql2 = "INSERT INTO " . $xoopsDB->prefix("afdb_sign") . " 
-						(id, month_id, grade_year, class_id, class_id_base, stud_name, stud_sex, time_mode, spec, ps, stud_id, class_sit_num)
-						VALUES 
-						('0', '$month_id', '{$row['grade_year']}', '{$row['class_id']}', '{$row['class_id_base']}', '$name', 
-						 '{$row['stud_sex']}', '{$row['time_mode']}', '{$row['spec']}', '{$row['ps']}', '{$row['stud_id']}', '{$row['class_sit_num']}')";
-				
-				$result2 = $xoopsDB->query($sql2) or die($sql2 . "<br>" . $xoopsDB->error());
+        $sql = 'UPDATE `' . $xoopsDB->prefix('afdb_month') . '` SET `deadline` = ? WHERE `month_id` = ?';
+        Utility::query($sql, 'si', [$new_deadline, $oldmonth]);
+        redirect_header('main.php', 2, '已更新報名截止日期為 ' . htmlspecialchars($new_deadline, ENT_QUOTES, 'UTF-8'));
+    }
 
-		}
+    // 寫入並計算
+    if ('calc' === Request::getString('calc', '', 'POST')) {
+        Utility::xoops_security_check();
 
+        $oldmonth = Request::getInt('oldmonth', 0, 'POST');
+        if ($oldmonth > 0) {
+            $grade_rows = get_month_grade($oldmonth);
+            $stud_count = get_month_sign_team($oldmonth);
+            do_calc($grade_rows, $stud_count, true);
+        }
+        redirect_header('main.php', 2, '已完成費用計算並寫入公佈。');
+    }
 
-	}
+    // 刪除舊期別資料
+    if ('clear_old_data' === Request::getString('clear_old_data', '', 'POST')) {
+        Utility::xoops_security_check();
 
-
-
+        $oldmonth = Request::getInt('oldmonth', 0, 'POST');
+        if ($oldmonth > 0) {
+            clear_data($oldmonth);
+        }
+        redirect_header('main.php', 2, '已刪除先前舊期別資料。');
+    }
 }
 
-if ($_POST['SetDate']) {
-	//更改填報截止日期
-	$now = $_POST['new_deadline'] ;
-	$sql = " update   " . $xoopsDB->prefix("afdb_month") . "  set  deadline =  '$now' where  month_id = '{$_POST['oldmonth']}' " ;
-	echo $sql ;
- 	$result = $xoopsDB->query($sql) or die($sql."<br>". $xoopsDB->error());
+// 取得最近的期別
+$month_data = get_month_list();
+$month_id   = (int) ($month_data['month_id'] ?? 0);
 
+// 如果沒有 stud_id 修正，程式更新過程中未補，再次檢查
+if ($month_id > 0) {
+    stud_id_fix($month_id);
 }
 
+// 取得年級班別設定
+$data = get_month_grade($month_id);
 
-//寫入並計算
-if ($_POST['calc'] =='calc') {
-	//計算人數
-
-	 //取得年級班別設定
-	$data=get_month_grade($_POST['oldmonth']) ;
-
-	//取得人數
-	$stud_count =  get_month_sign_team($_POST['oldmonth']) ;
-
-	do_calc($data ,$stud_count , 1 ) ;
-
-
-
-}
-
-//刪除舊期別資料
-if ($_POST['clear_old_data'] =='clear_old_data') {
-	//只留下最新的期別
- 	clear_data($_POST['oldmonth']) ;
-
-}
-
-//取得最近的期別---------------------------------------------------------------------------------------------------------------------
-$month_data = get_month_list() ;
-
-$month_id = $month_data['month_id'] ;
-
-//如果沒有 stud_id  修正 ，程式更新過程中未補，再次檢查
-stud_id_fix( $month_id );
-
-
-//取得年級班別設定
-$data=get_month_grade($month_id) ;
-
-
-//取得人數
-$stud_count =  get_month_sign_team($month_id) ;
-//加入到各年級統計表中
-
-//計算
-$data = do_calc($data ,$stud_count ) ;
-
-
+// 取得人數並計算
+$stud_count = get_month_sign_team($month_id);
+$data       = do_calc($data, $stud_count);
 
 /*-----------秀出結果區--------------*/
-$xoopsTpl->assign( "month_data" , $month_data ) ;
-$xoopsTpl->assign( "data" , $data ) ;
-$xoopsTpl->assign( "AS_SET" , $AS_SET ) ;
+Utility::get_jquery();
+Utility::token_form();
+$xoopsTpl->assign('csrf_token', $GLOBALS['xoopsSecurity']->createToken());
+$xoopsTpl->assign('month_data', $month_data);
+$xoopsTpl->assign('data', $data);
+$xoopsTpl->assign('AS_SET', $AS_SET);
 
-
-include_once 'footer.php';
-?>
+require_once __DIR__ . '/footer.php';
