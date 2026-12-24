@@ -9,7 +9,7 @@
 $modversion = [];
 
 $modversion['name']        = '課後照顧報名'; // 模組名稱
-$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '1.8.0-Stable' : '1.8';
+$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '1.9.0-Stable' : '1.9';
 $modversion['author']      = 'prolin(prolin@tn.edu.tw)'; // 模組作者
 $modversion['description'] = '課後照顧報名、費用計算'; // 模組說明
 $modversion['credits']     = 'prolin'; // 模組授權者

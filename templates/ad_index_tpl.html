@@ -32,7 +32,7 @@
             <div class="card-body">
                 <form method="post" action="main.php" name="main">
                     <{$token_form|default:''}>
-                    <input name="oldmonth" type="hidden" value="<{$month_data.month_id|intval}>">
+                    <input name="oldmonth" type="hidden" value="<{$month_data.month_id|string_format:'%d'}>">
 
                     <div class="row g-2 align-items-end mb-3">
                         <div class="col-auto">
@@ -49,10 +49,10 @@
                             <button type="submit" class="btn btn-danger" name="clear_old_data" value="clear_old_data" title="清除舊記錄" onclick="return confirm('確定要刪除先前的期別報名資料嗎？此操作無法復原！');">
                                 <i class="fa fa-trash" aria-hidden="true"></i> 刪除舊期別
                             </button>
-                            <a class="btn btn-success text-white" href="export.php?mid=<{$month_data.month_id|intval}>">
+                            <a class="btn btn-success text-white" href="export.php?mid=<{$month_data.month_id|string_format:'%d'}>">
                                 <i class="fa fa-file-excel-o" aria-hidden="true"></i> 匯出全部名單
                             </a>
-                            <a class="btn btn-dark text-white" href="export_charge.php?mid=<{$month_data.month_id|intval}>" title="需安裝收費模組">
+                            <a class="btn btn-dark text-white" href="export_charge.php?mid=<{$month_data.month_id|string_format:'%d'}>" title="需安裝收費模組">
                                 <i class="fa fa-bank" aria-hidden="true"></i> 配合郵局扣款格式(需收費模組)
                             </a>
                         </div>
@@ -79,57 +79,57 @@
                             </thead>
                             <tbody>
                                 <{foreach key=key item=grade from=$data}>
-                                    <tr data-grade="<{$grade.grade_year|intval}>" data-time-mode="<{$grade.time_mode|intval}>">
+                                    <tr data-grade="<{$grade.grade_year|string_format:'%d'}>" data-time-mode="<{$grade.time_mode|string_format:'%d'}>">
                                         <td class="fw-semibold">
                                             <{if $grade.time_mode == 1}>
-                                                <{$grade.grade_year|intval}>年級
+                                                <{$grade.grade_year|string_format:'%d'}>年級
                                             <{/if}>
                                         </td>
                                         <td><{$AS_SET.time[$grade.time_mode]|default:''|escape:'html'}></td>
                                         <td class="text-end">
-                                            <span id="cost_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.cost|default:0}></span>
+                                            <span id="cost_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>"><{$grade.cost|default:0}></span>
                                         </td>
                                         <td class="text-end">
-                                            <span id="sdc_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.stud_dc|default:1}></span>
+                                            <span id="sdc_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>"><{$grade.stud_dc|default:1}></span>
                                         </td>
                                         <td>
                                             <input
-                                                id="sect_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"
+                                                id="sect_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>"
                                                 type="number"
                                                 min="0"
                                                 step="1"
                                                 class="form-control form-control-sm sect_num"
-                                                name="sect_num[<{$grade.grade_year|intval}><{$grade.time_mode|intval}>]"
-                                                value="<{$grade.sect_num|default:0|intval}>"
-                                                data-grade="<{$grade.grade_year|intval}>"
-                                                data-time-mode="<{$grade.time_mode|intval}>"
+                                                name="sect_num[<{$grade.grade_year|string_format:'%d'}><{$grade.time_mode|string_format:'%d'}>]"
+                                                value="<{$grade.sect_num|default:0|string_format:'%d'}>"
+                                                data-grade="<{$grade.grade_year|string_format:'%d'}>"
+                                                data-time-mode="<{$grade.time_mode|string_format:'%d'}>"
                                                 data-cost="<{$grade.cost|default:0}>"
                                                 data-stud-dc="<{$grade.stud_dc|default:1}>"
                                                 data-teacher-dc="<{$grade.teacher_dc|default:0.7}>"
                                                 data-class-num="<{$grade.class_num|default:0}>"
                                                 data-stud-num="<{$grade.stud_num|default:0}>"
-                                                aria-label="<{$grade.grade_year|intval}>年級 <{$AS_SET.time[$grade.time_mode]|default:''|escape:'html'}> 節數"
+                                                aria-label="<{$grade.grade_year|string_format:'%d'}>年級 <{$AS_SET.time[$grade.time_mode]|default:''|escape:'html'}> 節數"
                                             >
                                         </td>
                                         <td class="text-end">
-                                            <span id="tdc_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.teacher_dc|default:0.7}></span>
+                                            <span id="tdc_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>"><{$grade.teacher_dc|default:0.7}></span>
                                         </td>
                                         <td class="text-end">
-                                            <span id="classn_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>"><{$grade.class_num|default:0|intval}></span>
+                                            <span id="classn_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>"><{$grade.class_num|default:0|string_format:'%d'}></span>
                                         </td>
                                         <td class="text-end">
-                                            <span id="studs_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>">
-                                                <{$grade.stud_num|default:0|intval}>
+                                            <span id="studs_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>">
+                                                <{$grade.stud_num|default:0|string_format:'%d'}>
                                                 <{if $grade.stud_num_show|default:'' != ''}>
                                                     (<{$grade.stud_num_show|escape:'html'}>)
                                                 <{/if}>
                                             </span>
                                         </td>
                                         <td class="text-end">
-                                            <span id="pay_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>" class="es-grade-pay" data-grade="<{$grade.grade_year|intval}>" data-time-mode="<{$grade.time_mode|intval}>"><{$grade.pay|default:0|intval}></span>
+                                            <span id="pay_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>" class="es-grade-pay" data-grade="<{$grade.grade_year|string_format:'%d'}>" data-time-mode="<{$grade.time_mode|string_format:'%d'}>"><{$grade.pay|default:0|string_format:'%d'}></span>
                                         </td>
                                         <td class="text-end fw-semibold">
-                                            <span id="pay_sum_<{$grade.grade_year|intval}>_<{$grade.time_mode|intval}>" class="es-grade-pay-sum" data-grade="<{$grade.grade_year|intval}>" data-time-mode="<{$grade.time_mode|intval}>"><{$grade.pay_sum|default:0|intval}></span>
+                                            <span id="pay_sum_<{$grade.grade_year|string_format:'%d'}>_<{$grade.time_mode|string_format:'%d'}>" class="es-grade-pay-sum" data-grade="<{$grade.grade_year|string_format:'%d'}>" data-time-mode="<{$grade.time_mode|string_format:'%d'}>"><{$grade.pay_sum|default:0|string_format:'%d'}></span>
                                         </td>
                                     </tr>
                                 <{/foreach}>
@@ -168,7 +168,7 @@
         <script>
         (function($) {
             var csrfToken = "<{$csrf_token|default:''|escape:'javascript'}>";
-            var monthId = <{$month_data.month_id|intval}>;
+            var monthId = <{$month_data.month_id|string_format:'%d'}>;
 
             function showAdminStatus(msg, isError) {
                 var $box = $('#admin_ajax_status');
@@ -265,7 +265,7 @@
                             <{if $month_data.month_id|default:0 > 0}>
                                 <div class="col-12 col-md-3">
                                     <div class="form-check mb-2">
-                                        <input id="import_oldmonth" class="form-check-input" type="checkbox" checked="checked" name="oldmonth" value="<{$month_data.month_id|intval}>">
+                                        <input id="import_oldmonth" class="form-check-input" type="checkbox" checked="checked" name="oldmonth" value="<{$month_data.month_id|string_format:'%d'}>">
                                         <label class="form-check-label" for="import_oldmonth">匯入前一期名單</label>
                                     </div>
                                 </div>

@@ -24,7 +24,7 @@
             <{/if}>
 
             <{if $data.can_access|default:false && $data.month_data.month_id|default:0 > 0}>
-                <a class="btn btn-primary btn-sm" href="export.php?mid=<{$data.month_data.month_id|intval}>">
+                <a class="btn btn-primary btn-sm" href="export.php?mid=<{$data.month_data.month_id|string_format:'%d'}>">
                     <i class="fa fa-file-excel-o" aria-hidden="true"></i> 下載點名冊
                 </a>
             <{/if}>
@@ -94,7 +94,7 @@
                             <label class="form-label fw-semibold" for="time_mode">時段</label>
                             <select id="time_mode" name="time_mode" class="form-select">
                                 <{foreach key=tk item=tv from=$AS_SET.time}>
-                                    <option value="<{$tk|intval}>" <{if $tk == $data.def_time_mode}>selected<{/if}>><{$tv|escape:'html'}></option>
+                                    <option value="<{$tk|string_format:'%d'}>" <{if $tk == $data.def_time_mode}>selected<{/if}>><{$tv|escape:'html'}></option>
                                 <{/foreach}>
                             </select>
                         </div>
@@ -103,7 +103,7 @@
                             <label class="form-label fw-semibold" for="class_id_set">班別</label>
                             <select id="class_id_set" name="class_id_set" class="form-select" aria-label="指定班別（開多班時選擇）">
                                 <{foreach key=ck item=cv from=$AS_SET.class_set}>
-                                    <option value="<{$ck|intval}>"><{$cv|escape:'html'}></option>
+                                    <option value="<{$ck|string_format:'%d'}>"><{$cv|escape:'html'}></option>
                                 <{/foreach}>
                             </select>
                         </div>
@@ -112,7 +112,7 @@
                             <label class="form-label fw-semibold" for="spec">減免身份</label>
                             <select id="spec" name="spec" class="form-select">
                                 <{foreach key=sk item=sv from=$AS_SET.decrease_set}>
-                                    <option value="<{$sk|intval}>"><{$sv|escape:'html'}></option>
+                                    <option value="<{$sk|string_format:'%d'}>"><{$sv|escape:'html'}></option>
                                 <{/foreach}>
                             </select>
                         </div>
@@ -166,7 +166,7 @@
                         </tr>
                     <{else}>
                         <{foreach key=key item=list from=$data.sign_studs}>
-                            <tr id="row_<{$list.id|intval}>" class="<{if $list.joinfg|default:false}>table-warning<{/if}>" <{if $list.joinfg|default:false}>title="年段與原班不同（併班提醒）"<{/if}>>
+                            <tr id="row_<{$list.id|string_format:'%d'}>" class="<{if $list.joinfg|default:false}>table-warning<{/if}>" <{if $list.joinfg|default:false}>title="年段與原班不同（併班提醒）"<{/if}>>
                                 <td class="text-nowrap">
                                     <span class="badge text-bg-success me-1"><{$row_i}></span><{$list.grade_year|escape:'html'}>
                                     <{if $list.joinfg|default:false}>
@@ -178,14 +178,14 @@
                                 <td class="text-nowrap"><{$AS_SET.class_set[$list.class_id]|default:''|escape:'html'}></td>
                                 <td class="text-nowrap"><{$AS_SET.time[$list.time_mode]|default:''|escape:'html'}></td>
                                 <td><{$AS_SET.decrease_set[$list.spec]|default:''|escape:'html'}></td>
-                                <td class="text-end text-nowrap"><{$list.pay_sum|default:0|intval}></td>
+                                <td class="text-end text-nowrap"><{$list.pay_sum|default:0|string_format:'%d'}></td>
                                 <td><{$list.ps|default:''|escape:'html'}></td>
                                 <{if $data.month_data.cando|default:0 > 0}>
                                     <td class="text-nowrap">
-                                        <button type="button" class="btn btn-sm btn-outline-primary edit me-1" data-id="<{$list.id|intval}>" data-row="<{$row_i}>" aria-label="修改 <{$list.stud_name|escape:'html'}>">
+                                        <button type="button" class="btn btn-sm btn-outline-primary edit me-1" data-id="<{$list.id|string_format:'%d'}>" data-row="<{$row_i}>" aria-label="修改 <{$list.stud_name|escape:'html'}>">
                                             <i class="fa fa-pencil" aria-hidden="true"></i> 修改
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-outline-danger del" data-id="<{$list.id|intval}>" data-name="<{$list.stud_name|escape:'html'}>" aria-label="刪除 <{$list.stud_name|escape:'html'}>">
+                                        <button type="button" class="btn btn-sm btn-outline-danger del" data-id="<{$list.id|string_format:'%d'}>" data-name="<{$list.stud_name|escape:'html'}>" aria-label="刪除 <{$list.stud_name|escape:'html'}>">
                                             <i class="fa fa-trash" aria-hidden="true"></i> 刪除
                                         </button>
                                     </td>
